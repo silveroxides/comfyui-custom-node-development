@@ -43,6 +43,62 @@
 - Keep interaction geometry local and test pure geometry or queue selection with Node when possible.
 - Avoid UI controls that duplicate configuration sockets or unnecessarily expand node dimensions.
 
+### DOM widget and canvas layout invariants
+
+- **Inspect existing editors first**: Inspect repository web editors before
+  authoring new DOM or CSS. Reuse shared repository helpers (e.g.
+  `web/staged_editor_controls.js`, `web/staged_editor_layout.js`,
+  `web/staged_queue.js`, `STAGED_INPUT_STYLE`, `createStagedAction`) and
+  match container styling (`rgba(0,0,0,.18)` panels, `1px solid
+  rgba(255,255,255,.16)` borders).
+- **`addDOMWidget` sizing and lifecycle**:
+  - Pass `getMinHeight: () => this.layoutMinHeight` with a positive non-zero
+    initial fallback (e.g. `360`), never `0`.
+  - Pass options `serialize: false` and `hideOnZoom: false` unless widget
+    explicitly manages its own serialization.
+  - Hidden serialized JSON state inputs: retain schema properties
+    (`advanced=True`, `multiline=True`), and hide in frontend via
+    `widget.computeSize = () => [0, -4]`, `widget.draw = () => {}`, and
+    `if (widget.element) widget.element.style.display = "none";`.
+  - Node size wrappers: save `this.baseComputeSize = (out) =>
+    originalComputeSize?.call(node, out) || [...(node.size || [0, 0])]`.
+    Wrap `node.computeSize` to enforce `Math.max(size[0], this.layoutMinWidth)`.
+    Clamp `node.onResize` against `node.computeSize()`. Guard
+    `node.setSize(next)` with layout signature check (`nextW:nextH:minH:stageH`)
+    and `applyingLayoutSize` flag.
+- **Single `<canvas>` stage & event isolation**:
+  - Draw base frame image, masks, contours, points, and brush strokes onto a
+    single `<canvas>` inside stage container (`flex: 1 1 auto; min-height: 0;
+    overflow: hidden`) via deterministic `fitRect(canvasW, canvasH)`.
+  - Avoid stacking separate `<img>` and `<canvas>` elements inside
+    shrink-wrapped `inline-block` containers that mutate dimensions
+    asynchronously on image load and battle `ResizeObserver`.
+  - Pointer/click isolation: call `event.stopPropagation()` on DOM root
+    element for `pointerdown`, `pointermove`, `pointerup`, `click`, and
+    `dblclick` so canvas interactions do not drag or select LiteGraph/Vue node.
+  - Pre-execution preview: inspect upstream image node preview data
+    (`origin.node.imgs?.[0]`) when connected before first execution, and
+    display concise status pill overlay.
+- **Runaway resize feedback loop prevention**:
+  - Never sum dimensions of stretching children (`flex: 1`) into node
+    minimum width calculations (`measuredFlexWidth`). Only measure
+    fixed-width toolbars (`flexWrap: "nowrap"`), or supply fixed baseline
+    overrides (`fixedOverrides`) for stretching inputs.
+  - Keep measured toolbars on `flexWrap: "nowrap"` so small width changes do
+    not wrap rows and alter toolbar height.
+  - Ignore asynchronous `onResize` echoes of `setSize`: cache
+    `this.lastAppliedSize = [...next]` immediately prior to `node.setSize(next)`.
+    In `onResize`, ignore event if `this.applyingLayoutSize` is active or if
+    `Math.abs(resized[0] - lastAppliedSize[0]) <= 2 && Math.abs(resized[1] -
+    lastAppliedSize[1]) <= 2`.
+  - When inline side drawer or panel expands node width by `layoutPanelWidth`,
+    subtract `this.layoutPanelWidth` when storing `this.manualNodeSize[0]` in
+    `onResize`.
+  - Derive `stageHeight` strictly from `stageWidth` and target aspect ratio
+    (`stage.style.minHeight = "${stageHeight}px"`, `stage.style.height =
+    "auto"`, `stage.style.aspectRatio = "auto"`). Never feed `stage.clientHeight`
+    back into minimum layout height calculations.
+
 ## List-handling contracts (`is_input_list` and `is_output_list`)
 
 - `is_input_list` (`INPUT_IS_LIST`) and `is_output_list` (`OUTPUT_IS_LIST`) are static class/schema properties; ComfyUI cannot toggle them at runtime.

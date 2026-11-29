@@ -47,6 +47,11 @@
 - Use the repository's existing package scripts when present.
 - Otherwise run focused `.mjs` tests with the verified Node executable available to the repository.
 - Test serialization, queue closure, geometry, widget order, and frontend/backend identifier compatibility when those areas change.
+- When a DOM widget computes dynamic node dimensions or layout minimums,
+  verify layout stability and convergence in `.mjs` tests: assert pure layout
+  helpers return idempotent dimensions across repeated passes, stretching
+  inputs use fixed width baselines, and `lastAppliedSize` echo tolerances
+  prevent `manualNodeSize` ratchet.
 
 ## Cleanup
 

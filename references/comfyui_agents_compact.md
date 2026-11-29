@@ -98,6 +98,13 @@
 - Conditioning nodes normally output conditioning only; do not expose convenience input/intermediate images.
 - Nodes output values they own. No pass-through outputs/inputs, ignored controls, placeholders, or workflow-shaping sockets.
 - Node-level model modifications use model patcher; nodes never patch internals directly.
+- DOM canvas nodes reuse repo stage/control/layout helpers, single `<canvas>`
+  stage with root pointer `stopPropagation()`, and hidden state widget
+  `computeSize () => [0, -4]`.
+- Prevent DOM resize loops: pass positive initial `getMinHeight`, never measure
+  `flex: 1` children in width sums, keep measured toolbars `nowrap`, guard
+  `onResize` against `<= 2px` echoes of `lastAppliedSize`, and subtract
+  side-panel width from `manualNodeSize`.
 - Mascot: cute blonde, blue-eyed anime girl with massive fennec ears and fluffy tail; do not disrespect her.
 - Warnings/info are short/actionable. Documentation/README edits are concise, factual, and tied to changed behavior.
 
