@@ -91,7 +91,7 @@
 
 - Follow local `INPUT_TYPES`, `RETURN_TYPES`, `FUNCTION`, `CATEGORY`, and registration conventions.
 - Treat legacy combos, `io.Combo`, and `io.DynamicCombo` as untrusted for filesystem use; validate path/name/extension again at boundary with resolver, containment helper, or fixed mapping.
-- Preserve node/socket IDs, output order, widgets, and workflows by default; add sensible defaults and avoid output changes unless requested.
+- Preserve existing node/socket IDs, output order, widget positions, and workflows by default; append new optional inputs/controls at the end with backward-compatible defaults rather than hiding behavior in undocumented wire keys or batch-size branches, and avoid output changes unless requested.
 - Model nodes add minimum nodes required; reuse existing nodes where possible.
 - Use `io.Autogrow` for repeated inputs after verifying IDs, numbering, batching, execution mapping, and serialization; minimum zero for valid empty path and cap only for real limit.
 - Mark inputs optional only when path does not read them. Do not force dependent optional input when neither is used.

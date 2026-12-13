@@ -18,9 +18,9 @@
 
 ## Compatibility
 
-- Preserve node IDs, backend socket IDs, custom socket types, output order, serialized widgets, and workflow compatibility unless the request explicitly changes them.
+- Preserve existing node IDs, backend socket IDs, custom socket types, output order, positional serialized widgets, and workflow compatibility unless the request explicitly changes them. Appending trailing optional inputs or controls (`optional=True`, with backward-compatible defaults that preserve existing `widgets_values` positions) is permitted when needed to expose new behavior cleanly.
 - Use `display_name` for frontend labels without renaming backend identifiers.
-- Do not invent hidden fallbacks, optionality, defaults, aliases, or compatibility behavior. Expose user-significant choices explicitly and preserve old behavior only when it does not contradict the requested contract.
+- Do not invent hidden fallbacks, optionality, defaults, aliases, undocumented wire-dict flags, or input-shape/batch-size behavioral branches. Expose user-significant choices explicitly via trailing optional controls with backward-compatible defaults, and preserve old behavior only when it does not contradict the requested contract.
 - Use `io.Autogrow` only after checking its generated socket IDs, visible numbering, batch behavior, execution mapping, and workflow compatibility against the node's documented indexing contract.
 - Keep warnings and errors short, actionable, and specific to invalid user state.
 - Tolerate user inputs: prefer completing execution over rejecting values that exceed advertised or recommended limits; do not fail workflows solely to prevent poor output. Adapt (resize, pad, clamp) only when unadjusted values crash downstream operations, without relaxing security or path validation.
